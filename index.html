@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>호랑이 맛집 | 고려대 안암동 맛집 가이드</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="고려대학교 학생들이 직접 추천하고 평점을 매긴 안암동 진짜 맛집 지도 가이드! 카테고리별 검색과 랜덤 메뉴 추천 룰렛까지 즐겨보세요.">
+  <meta name="keywords" content="고려대 맛집, 안암 맛집, 고대 맛집, 안암동 맛집, 고려대 맛집 추천, 고대생 꿀팁, 호랑이 맛집">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Google Fonts & FontAwesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet.js Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-tiger"></i>
+        </div>
+        <div class="logo-text">
+          <h1>호랑이 맛집</h1>
+          <span>Anam Food Finder</span>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button id="btn-roulette" class="btn btn-primary btn-pulse" title="결정하기 힘들 때 무작위로 메뉴를 골라줍니다!">
+          <i class="fa-solid fa-dice"></i> 오늘 뭐 먹지?
+        </button>
+        <button id="theme-toggle" class="btn btn-icon" aria-label="화면 모드 전환">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="main-content">
+      
+      <!-- Sidebar (Left Pane) -->
+      <section class="sidebar">
+        
+        <!-- Search & Sort Box -->
+        <div class="search-sort-box card">
+          <div class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="search-input" placeholder="식당 이름, 대표 메뉴 검색..." aria-label="검색어 입력">
+            <button id="btn-clear-search" class="btn-clear" style="display: none;">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="sort-wrapper">
+            <label for="sort-select" class="sr-only">정렬 기준</label>
+            <select id="sort-select" aria-label="정렬 기준 선택">
+              <option value="default">기본 추천순</option>
+              <option value="rating-desc">평점 높은 순</option>
+              <option value="reviews-desc">리뷰 많은 순</option>
+              <option value="name-asc">이름 가나다순</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <nav class="category-tabs" aria-label="식당 카테고리">
+          <button class="category-tab active" data-category="all">
+            <i class="fa-solid fa-utensils"></i>
+            <span>전체</span>
+          </button>
+          <button class="category-tab" data-category="korean">
+            <i class="fa-solid fa-bowl-rice"></i>
+            <span>한식</span>
+          </button>
+          <button class="category-tab" data-category="asian">
+            <i class="fa-solid fa-noodles"></i>
+            <span>일식/중식</span>
+          </button>
+          <button class="category-tab" data-category="western">
+            <i class="fa-solid fa-pizza-slice"></i>
+            <span>양식</span>
+          </button>
+          <button class="category-tab" data-category="cafe">
+            <i class="fa-solid fa-mug-saucer"></i>
+            <span>카페/디저트</span>
+          </button>
+          <button class="category-tab" data-category="pub">
+            <i class="fa-solid fa-beer-mug-empty"></i>
+            <span>술집/포차</span>
+          </button>
+        </nav>
+
+        <!-- Dynamic Filter Section (Tags, Campus Location) -->
+        <div class="filter-options-box card">
+          <div class="filter-group">
+            <span class="filter-label"><i class="fa-solid fa-location-dot"></i> 위치 기준</span>
+            <div class="pill-group" id="location-pills">
+              <button class="pill-btn active" data-location="all">전체 구역</button>
+              <button class="pill-btn" data-location="humanities">인문계캠 (참살이길)</button>
+              <button class="pill-btn" data-location="science">자연계캠 (안암오거리)</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label"><i class="fa-solid fa-tags"></i> 테마별 태그</span>
+            <div class="pill-group" id="tag-pills">
+              <button class="pill-btn" data-tag="가성비">#가성비</button>
+              <button class="pill-btn" data-tag="혼밥">#혼밥</button>
+              <button class="pill-btn" data-tag="데이트">#데이트/분위기</button>
+              <button class="pill-btn" data-tag="해장">#해장/국물</button>
+              <button class="pill-btn" data-tag="단체">#단체/회식</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Restaurant List Header & Container -->
+        <div class="list-header">
+          <span class="results-count">검색 결과: <strong id="restaurant-count">0</strong>개 맛집</span>
+          <button id="btn-reset-filters" class="btn btn-text"><i class="fa-solid fa-rotate-left"></i> 필터 초기화</button>
+        </div>
+        
+        <div class="restaurant-list" id="restaurant-list">
+          <!-- Restaurant cards will be injected dynamically via JS -->
+          <div class="list-placeholder">
+            <i class="fa-solid fa-spinner fa-spin"></i> 맛집 데이터를 불러오는 중...
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Map View Area (Right Pane) -->
+      <section class="map-section">
+        <div class="map-wrapper card">
+          <div id="map"></div>
+          <!-- Map UI Helpers -->
+          <div class="map-helper">
+            <span class="campus-indicator humanities-camp"><span class="camp-dot"></span> 인문계 캠퍼스</span>
+            <span class="campus-indicator science-camp"><span class="camp-dot"></span> 자연계 캠퍼스</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Restaurant Detail Modal -->
+  <div class="modal-backdrop" id="detail-modal" aria-hidden="true">
+    <div class="modal-content card animate-zoom-in" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="btn-close-modal" id="btn-close-detail" aria-label="닫기">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      
+      <div class="modal-body" id="modal-detail-body">
+        <!-- Injected dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Roulette Modal (오늘 뭐 먹지?) -->
+  <div class="modal-backdrop" id="roulette-modal" aria-hidden="true">
+    <div class="modal-content roulette-content card animate-zoom-in" role="dialog" aria-modal="true">
+      <button class="btn-close-modal" id="btn-close-roulette" aria-label="닫기">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      
+      <div class="roulette-header">
+        <h2><i class="fa-solid fa-dice-d20"></i> 호랑이의 오늘의 픽!</h2>
+        <p>선택된 카테고리와 구역 조건 내에서 맛집을 뽑습니다.</p>
+      </div>
+
+      <div class="roulette-display-area">
+        <!-- Visual Roulette Spinner container -->
+        <div class="roulette-slot" id="roulette-slot">
+          <div class="slot-window">
+            <div class="slot-reel" id="slot-reel">
+              <!-- Animated restaurant names will slide through here -->
+              <div class="reel-item">골라볼까요?</div>
+            </div>
+          </div>
+          <div class="slot-pointer"></div>
+        </div>
+      </div>
+
+      <div class="roulette-footer">
+        <button id="btn-spin-start" class="btn btn-primary btn-large">
+          <i class="fa-solid fa-circle-play"></i> 룰렛 돌리기
+        </button>
+        
+        <!-- Result card placeholder, reveals after animation finishes -->
+        <div class="roulette-result-card" id="roulette-result-card" style="display: none;">
+          <!-- Will show the final restaurant information with a button to go to detail -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet.js Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+  <!-- Main Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
